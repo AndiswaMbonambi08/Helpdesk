@@ -8,7 +8,7 @@ This is a learning project built feature by feature, with one branch and pull re
 
 | Feature | Status |
 |---|---|
-| Database models, factories and seeder | In progress |
+| Database models, factories and seeder | Done |
 | Authentication (register, log in, log out) | Planned |
 | Create, list and view tickets | Planned |
 | Comments and internal staff notes | Planned |
