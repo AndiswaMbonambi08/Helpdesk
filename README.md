@@ -9,7 +9,7 @@ This is a learning project built feature by feature, with one branch and pull re
 | Feature | Status |
 |---|---|
 | Database models, factories and seeder | Done |
-| Authentication (register, log in, log out) | Planned |
+| Authentication (register, log in, log out) | Done |
 | Create, list and view tickets | Planned |
 | Comments and internal staff notes | Planned |
 | Roles and policies | Planned |
@@ -39,7 +39,7 @@ This is a learning project built feature by feature, with one branch and pull re
 | Database | MySQL 8.4 (run in Docker) |
 | ORM | Eloquent, with migrations, factories and seeders |
 | Front end | Blade templates, HTML, CSS and JavaScript |
-| Authentication | Laravel starter kit (web), Laravel Sanctum (API) |
+| Authentication | Laravel Breeze (web), Laravel Sanctum (API) |
 | Authorization | Laravel policies |
 | Testing | PHPUnit feature tests |
 | Version control | Git and GitHub, one branch per feature |
@@ -48,7 +48,7 @@ This is a learning project built feature by feature, with one branch and pull re
 
 ### Requirements
 
-- PHP 8.4 with the extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip` and `intl`
+- PHP 8.4 with the extensions `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip` and `intl`
 - Composer
 - Node.js (LTS)
 - Docker Desktop (for MySQL)
@@ -60,6 +60,8 @@ This is a learning project built feature by feature, with one branch and pull re
 git clone https://github.com/AndiswaMbonambi08/Helpdesk.git
 cd Helpdesk
 composer install
+npm install
+npm run build
 Copy-Item .env.example .env
 php artisan key:generate
 ```
@@ -75,6 +77,9 @@ $pw
 ```
 
 Open `.env` and set `DB_PASSWORD` to that value. The other database values are already in `.env.example`. `.env` is ignored by Git, so the password is never committed.
+
+MySQL needs up to a minute to finish its first start. Wait until `docker logs helpdesk-mysql` shows `ready for connections` with `port: 3306` before the next step.
+
 ### Create the tables and demo data
 
 ```powershell
@@ -96,6 +101,20 @@ These accounts are created by the seeder for development only. They share one de
 | customer@example.com | Customer |
 
 The seeder also creates 4 more customers, 4 categories, 4 tags and 25 tickets with comments.
+
+## Testing
+
+```powershell
+php artisan test
+```
+
+Feature tests live in `tests/Feature`, grouped by area. They run against the database configured in `phpunit.xml`, so check that file before running them against anything you care about.
+
+| Area | Covers |
+|---|---|
+| Authentication | Register, log in, log out, password reset and profile |
+| Policies | Customers see only their own tickets (planned) |
+| API | Token auth, validation and responses (planned) |
 
 ## Data model
 
@@ -120,20 +139,34 @@ erDiagram
 
 Roles, ticket statuses and priorities are PHP backed enums (`UserRole`, `TicketStatus`, `TicketPriority`) stored as strings and cast on the models.
 
-## Project structure app/
-Enums/ UserRole, TicketStatus, TicketPriority
-Models/ User, Ticket, Category, Tag, Comment
+## Project structure
+
+```
+app/
+  Enums/                   UserRole, TicketStatus, TicketPriority
+  Http/
+    Controllers/Auth/      Breeze web authentication controllers
+    Requests/Auth/         Login request validation
+  Models/                  User, Ticket, Category, Tag, Comment
 database/
-migrations/ Table definitions
-factories/ Fake data for development and tests
-seeders/ Demo data 
+  migrations/              Table definitions
+  factories/               Fake data for development and tests
+  seeders/                 Demo data
+resources/views/           Blade views (auth, layouts, components, profile)
+routes/
+  web.php                  Web routes
+  auth.php                 Authentication routes
+tests/
+  Feature/Auth/            Authentication tests
+```
+
 ## Decisions
 
 - **Enums, not magic strings.** Role, status and priority are enums, so an invalid value cannot be saved by accident.
 - **Explicit pivot table name.** The `ticket_tag` table is named in both models instead of relying on Laravel's alphabetical default.
 - **Internal notes are a flag on comments.** Staff-only notes live in the same table as replies, filtered by `is_internal`.
 - **MySQL in Docker on port 3307.** It avoids clashing with any MySQL already on the machine and keeps setup repeatable.
-- **No secrets in the repository.** Passwords and keys live only in `.env`, which is ignored by Git.
+- **Breeze for web authentication.** Registration only sets name, email and password, so new users are always customers and nobody can self-register as staff.
 - **No secrets in the repository.** Passwords and keys live only in `.env`, which is ignored by Git.
 
 ## Roadmap
@@ -151,5 +184,5 @@ Each item is built on its own branch and merged by pull request:
 
 ## Known gaps
 
-- Only the database layer is being built so far; see the Status table above.
+- Only the database layer and web authentication are built so far; see the Status table above.
 - Demo passwords are weak on purpose and must never be used outside development.
