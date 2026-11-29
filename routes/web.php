@@ -17,4 +17,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::middleware('auth')->group(function () {
+    Route::resource('tickets', \App\Http\Controllers\TicketController::class)
+        ->only(['index', 'create', 'store', 'show']);
+});
+
 require __DIR__.'/auth.php';
