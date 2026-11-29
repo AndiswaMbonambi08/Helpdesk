@@ -64,6 +64,10 @@ class TicketController extends Controller
             ->oldest()
             ->get();
 
-        return view('tickets.show', compact('ticket', 'comments'));
+        $agents = $user->isStaff()
+            ? \App\Models\User::whereIn('role', ['agent', 'admin'])->orderBy('name')->get()
+            : collect();
+
+        return view('tickets.show', compact('ticket', 'comments', 'agents'));
     }
 }
