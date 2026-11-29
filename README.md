@@ -93,12 +93,12 @@ Open http://localhost:8000.
 
 These accounts are created by the seeder for development only. They share one default development password defined in the user factory.
 
-| Email | Role |
-|---|---|
-| admin@example.com | Admin |
-| agent1@example.com | Agent |
-| agent2@example.com | Agent |
-| customer@example.com | Customer |
+| Name | Email | Role |
+|---|---|---|
+| Thandi Nkosi | thandi.nkosi@example.com | Admin |
+| Sipho Dlamini | sipho.dlamini@example.com | Agent |
+| Lerato Mokoena | lerato.mokoena@example.com | Agent |
+| Naledi Khumalo | naledi.khumalo@example.com | Customer |
 
 The seeder also creates 4 more customers, 4 categories, 4 tags and 25 tickets with comments.
 
