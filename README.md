@@ -11,7 +11,7 @@ This is a learning project built feature by feature, with one branch and pull re
 | Database models, factories and seeder | Done |
 | Authentication (register, log in, log out) | Done |
 | Create, list and view tickets | Done |
-| Comments and internal staff notes | Planned |
+| Comments and internal staff notes | Done |
 | Roles and policies | Planned |
 | REST API with Sanctum tokens | Planned |
 | Automated feature tests | Planned |
@@ -114,6 +114,7 @@ Feature tests live in `tests/Feature`, grouped by area. They run against an in-m
 |---|---|
 | Authentication | Register, log in, log out, password reset and profile |
 | Tickets | Create, validation, list scoping and view access |
+| Comments | Replies, internal notes hidden from customers and access checks |
 | Policies | Customers see only their own tickets (planned) |
 | API | Token auth, validation and responses (planned) |
 
@@ -147,9 +148,9 @@ app/
   Enums/                   UserRole, TicketStatus, TicketPriority
   Http/
     Controllers/Auth/      Breeze web authentication controllers
-    Controllers/           TicketController
+    Controllers/           TicketController, CommentController
     Requests/Auth/         Login request validation
-    Requests/              StoreTicketRequest
+    Requests/              StoreTicketRequest, StoreCommentRequest
   Models/                  User, Ticket, Category, Tag, Comment
 database/
   migrations/              Table definitions
@@ -162,6 +163,7 @@ routes/
 tests/
   Feature/Auth/            Authentication tests
   Feature/Tickets/         Ticket tests
+  Feature/Comments/        Comment tests
 ```
 
 ## Decisions
@@ -189,5 +191,5 @@ Each item is built on its own branch and merged by pull request:
 ## Known gaps
 
 - Ticket access rules live in TicketController for now and move into policies on eature/policies.
-- Comments, the API and Sail are not built yet; see the Status table above.
+- The API and Sail are not built yet; see the Status table above.
 - Demo passwords are weak on purpose and must never be used outside development.
