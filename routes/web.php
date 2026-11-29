@@ -20,6 +20,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::resource('tickets', \App\Http\Controllers\TicketController::class)
         ->only(['index', 'create', 'store', 'show']);
+
+    Route::post('tickets/{ticket}/comments', [\App\Http\Controllers\CommentController::class, 'store'])
+        ->name('tickets.comments.store');
 });
 
 require __DIR__.'/auth.php';
