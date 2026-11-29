@@ -10,7 +10,7 @@ This is a learning project built feature by feature, with one branch and pull re
 |---|---|
 | Database models, factories and seeder | Done |
 | Authentication (register, log in, log out) | Done |
-| Create, list and view tickets | Planned |
+| Create, list and view tickets | Done |
 | Comments and internal staff notes | Planned |
 | Roles and policies | Planned |
 | REST API with Sanctum tokens | Planned |
@@ -108,11 +108,12 @@ The seeder also creates 4 more customers, 4 categories, 4 tags and 25 tickets wi
 php artisan test
 ```
 
-Feature tests live in `tests/Feature`, grouped by area. They run against the database configured in `phpunit.xml`, so check that file before running them against anything you care about.
+Feature tests live in `tests/Feature`, grouped by area. They run against an in-memory SQLite database, so Docker does not need to be running.
 
 | Area | Covers |
 |---|---|
 | Authentication | Register, log in, log out, password reset and profile |
+| Tickets | Create, validation, list scoping and view access |
 | Policies | Customers see only their own tickets (planned) |
 | API | Token auth, validation and responses (planned) |
 
@@ -146,18 +147,21 @@ app/
   Enums/                   UserRole, TicketStatus, TicketPriority
   Http/
     Controllers/Auth/      Breeze web authentication controllers
+    Controllers/           TicketController
     Requests/Auth/         Login request validation
+    Requests/              StoreTicketRequest
   Models/                  User, Ticket, Category, Tag, Comment
 database/
   migrations/              Table definitions
   factories/               Fake data for development and tests
   seeders/                 Demo data
-resources/views/           Blade views (auth, layouts, components, profile)
+resources/views/           Blade views (auth, layouts, components, profile, tickets)
 routes/
   web.php                  Web routes
   auth.php                 Authentication routes
 tests/
   Feature/Auth/            Authentication tests
+  Feature/Tickets/         Ticket tests
 ```
 
 ## Decisions
@@ -184,5 +188,6 @@ Each item is built on its own branch and merged by pull request:
 
 ## Known gaps
 
-- Only the database layer and web authentication are built so far; see the Status table above.
+- Ticket access rules live in TicketController for now and move into policies on eature/policies.
+- Comments, the API and Sail are not built yet; see the Status table above.
 - Demo passwords are weak on purpose and must never be used outside development.
