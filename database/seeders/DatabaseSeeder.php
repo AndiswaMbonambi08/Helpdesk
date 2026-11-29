@@ -16,22 +16,22 @@ class DatabaseSeeder extends Seeder
     {
         // Seeded users share the factory's development-only default password.
         User::factory()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@example.com',
+            'name' => 'Thandi Nkosi',
+            'email' => 'thandi.nkosi@example.com',
             'role' => UserRole::Admin,
         ]);
 
         $agents = User::factory()
             ->count(2)
             ->sequence(
-                ['name' => 'Agent One', 'email' => 'agent1@example.com'],
-                ['name' => 'Agent Two', 'email' => 'agent2@example.com'],
+                ['name' => 'Sipho Dlamini', 'email' => 'sipho.dlamini@example.com'],
+                ['name' => 'Lerato Mokoena', 'email' => 'lerato.mokoena@example.com'],
             )
             ->create(['role' => UserRole::Agent]);
 
         $demoCustomer = User::factory()->create([
-            'name' => 'Demo Customer',
-            'email' => 'customer@example.com',
+            'name' => 'Naledi Khumalo',
+            'email' => 'naledi.khumalo@example.com',
         ]);
 
         $customers = collect([$demoCustomer])->merge(User::factory()->count(4)->create());
