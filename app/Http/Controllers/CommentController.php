@@ -15,8 +15,8 @@ class CommentController extends Controller
         $ticket->comments()->create([
             'user_id' => $user->id,
             'body' => $request->validated('body'),
-            // Only staff can mark a comment as internal. For customers the flag is ignored.
-            'is_internal' => $user->isStaff() && $request->boolean('is_internal'),
+            // Only users allowed to post internal notes can set the flag. For everyone else it is ignored.
+            'is_internal' => $user->can('postInternalNote', $ticket) && $request->boolean('is_internal'),
         ]);
 
         return redirect()
