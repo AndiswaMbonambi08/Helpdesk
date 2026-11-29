@@ -1,10 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-light text-3xl text-white">
                 {{ __('Tickets') }}
             </h2>
-            <a href="{{ route('tickets.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
+            <a href="{{ route('tickets.create') }}" class="inline-flex items-center px-4 py-2 border border-white rounded font-semibold text-xs text-white uppercase tracking-widest hover:bg-white/10">
                 {{ __('New ticket') }}
             </a>
         </div>
@@ -14,7 +14,7 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <x-auth-session-status class="mb-4" :status="session('status')" />
 
-            <div class="bg-white overflow-x-auto shadow-sm sm:rounded-lg">
+            <div class="bg-white overflow-x-auto shadow-md ring-1 ring-black/5 sm:rounded-lg">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-left text-gray-600">
                         <tr>
@@ -35,7 +35,7 @@
                             <tr>
                                 <td class="px-4 py-3">{{ $ticket->id }}</td>
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('tickets.show', $ticket) }}" class="text-indigo-600 hover:underline">{{ $ticket->subject }}</a>
+                                    <a href="{{ route('tickets.show', $ticket) }}" class="text-brand-600 hover:underline">{{ $ticket->subject }}</a>
                                 </td>
                                 @if (auth()->user()->isStaff())
                                     <td class="px-4 py-3">{{ $ticket->customer->name }}</td>

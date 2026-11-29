@@ -11,8 +11,14 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                brand: {
+                    50: '#eaf2fd', 100: '#d5e5fb', 200: '#abcbf7', 300: '#7cabf0', 400: '#4f8fe8',
+                    500: '#2a7de1', 600: '#1a6fdb', 700: '#1559b0', 800: '#104489',
+                },
+            },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Raleway', ...defaultTheme.fontFamily.sans],
             },
         },
     },

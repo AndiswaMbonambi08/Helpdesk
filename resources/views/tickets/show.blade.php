@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-light text-3xl text-white">
             {{ __('Ticket') }} #{{ $ticket->id }}
         </h2>
     </x-slot>
@@ -9,7 +9,7 @@
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-4">
             <x-auth-session-status :status="session('status')" />
 
-            <div class="p-6 bg-white shadow-sm sm:rounded-lg text-gray-800">
+            <div class="p-6 bg-white shadow-md ring-1 ring-black/5 sm:rounded-lg text-gray-800">
                 <h3 class="text-lg font-semibold">{{ $ticket->subject }}</h3>
 
                 <dl class="mt-4 grid grid-cols-2 gap-4 text-sm">
