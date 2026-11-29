@@ -8,4 +8,9 @@ enum TicketStatus: string
     case InProgress = 'in_progress';
     case Resolved = 'resolved';
     case Closed = 'closed';
+
+    public function label(): string
+    {
+        return ucwords(str_replace('_', ' ', $this->value));
+    }
 }
