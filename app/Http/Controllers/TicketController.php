@@ -56,6 +56,12 @@ class TicketController extends Controller
 
         $ticket->load(['category', 'customer', 'assignee']);
 
-        return view('tickets.show', compact('ticket'));
+        $comments = $ticket->comments()
+            ->visibleTo($user)
+            ->with('author')
+            ->oldest()
+            ->get();
+
+        return view('tickets.show', compact('ticket', 'comments'));
     }
 }
