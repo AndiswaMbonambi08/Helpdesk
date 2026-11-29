@@ -2,8 +2,6 @@
 
 A support-ticket system built with PHP and Laravel. Customers raise tickets, support agents reply, assign and resolve them, and admins manage the setup.
 
-This is a learning project built feature by feature, with one branch and pull request per feature.
-
 ## Status
 
 | Feature | Status |
