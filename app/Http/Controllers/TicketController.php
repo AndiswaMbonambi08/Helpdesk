@@ -9,17 +9,18 @@ use App\Models\Category;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class TicketController extends Controller
 {
     public function index(Request $request): View
     {
-        $user = $request->user();
+        Gate::authorize('viewAny', Ticket::class);
 
         $tickets = Ticket::query()
+            ->visibleTo($request->user())
             ->with(['category', 'customer', 'assignee'])
-            ->when(! $user->isStaff(), fn ($query) => $query->where('user_id', $user->id))
             ->latest()
             ->paginate(10);
 
@@ -28,6 +29,8 @@ class TicketController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Ticket::class);
+
         return view('tickets.create', [
             'categories' => Category::orderBy('name')->get(),
             'priorities' => TicketPriority::cases(),
@@ -49,10 +52,9 @@ class TicketController extends Controller
 
     public function show(Request $request, Ticket $ticket): View
     {
-        $user = $request->user();
+        Gate::authorize('view', $ticket);
 
-        // Temporary rule. This moves into a policy on feature/policies.
-        abort_unless($user->isStaff() || $ticket->user_id === $user->id, 403);
+        $user = $request->user();
 
         $ticket->load(['category', 'customer', 'assignee']);
 
