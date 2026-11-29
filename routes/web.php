@@ -23,6 +23,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('tickets/{ticket}/comments', [\App\Http\Controllers\CommentController::class, 'store'])
         ->name('tickets.comments.store');
+
+    Route::patch('tickets/{ticket}', [\App\Http\Controllers\TicketManagementController::class, 'update'])
+        ->name('tickets.manage');
 });
 
 require __DIR__.'/auth.php';

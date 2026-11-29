@@ -8,10 +8,7 @@ class StoreCommentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        // Temporary rule. This moves into a policy on feature/policies.
-        return $user->isStaff() || $this->route('ticket')->user_id === $user->id;
+        return $this->user()->can('reply', $this->route('ticket'));
     }
 
     public function rules(): array

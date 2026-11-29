@@ -45,6 +45,10 @@
                 </div>
             </div>
 
+            @can('manage', $ticket)
+                @include('tickets.partials.manage')
+            @endcan
+
             <div class="space-y-4">
                 <h3 class="text-xl font-semibold text-brand-500">Conversation</h3>
 
