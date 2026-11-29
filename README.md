@@ -12,7 +12,7 @@ This is a learning project built feature by feature, with one branch and pull re
 | Authentication (register, log in, log out) | Done |
 | Create, list and view tickets | Done |
 | Comments and internal staff notes | Done |
-| Roles and policies | Planned |
+| Roles and policies | Done |
 | REST API with Sanctum tokens | Planned |
 | Automated feature tests | Planned |
 | Docker with Laravel Sail | Planned |
@@ -114,8 +114,9 @@ Feature tests live in `tests/Feature`, grouped by area. They run against an in-m
 |---|---|
 | Authentication | Register, log in, log out, password reset and profile |
 | Tickets | Create, validation, list scoping and view access |
+| Ticket management | Staff change status, priority and assignee, and customers cannot |
 | Comments | Replies, internal notes hidden from customers and access checks |
-| Policies | Customers see only their own tickets (planned) |
+| Policies | Who can view, reply to and manage tickets, and who can post internal notes |
 | API | Token auth, validation and responses (planned) |
 
 ## Data model
@@ -148,10 +149,11 @@ app/
   Enums/                   UserRole, TicketStatus, TicketPriority
   Http/
     Controllers/Auth/      Breeze web authentication controllers
-    Controllers/           TicketController, CommentController
+    Controllers/           TicketController, CommentController, TicketManagementController
     Requests/Auth/         Login request validation
-    Requests/              StoreTicketRequest, StoreCommentRequest
+    Requests/              StoreTicketRequest, StoreCommentRequest, UpdateTicketRequest
   Models/                  User, Ticket, Category, Tag, Comment
+  Policies/                TicketPolicy
 database/
   migrations/              Table definitions
   factories/               Fake data for development and tests
@@ -164,6 +166,7 @@ tests/
   Feature/Auth/            Authentication tests
   Feature/Tickets/         Ticket tests
   Feature/Comments/        Comment tests
+  Feature/Policies/        Policy tests
 ```
 
 ## Decisions
@@ -173,6 +176,7 @@ tests/
 - **Internal notes are a flag on comments.** Staff-only notes live in the same table as replies, filtered by `is_internal`.
 - **MySQL in Docker on port 3307.** It avoids clashing with any MySQL already on the machine and keeps setup repeatable.
 - **Breeze for web authentication.** Registration only sets name, email and password, so new users are always customers and nobody can self-register as staff.
+- **Policies hold the access rules.** TicketPolicy decides who can view, reply to and manage a ticket and who can post internal notes, so controllers and requests never repeat the checks.
 - **No secrets in the repository.** Passwords and keys live only in `.env`, which is ignored by Git.
 
 ## Roadmap
