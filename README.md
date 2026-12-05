@@ -1,197 +1,225 @@
 # Helpdesk
 
-A support-ticket system built with PHP and Laravel. Customers raise tickets, support agents reply, assign and resolve them, and admins manage the setup.
+A support-ticket web application built with **PHP, Laravel, Eloquent and Blade**.
 
-## Status
+Customers create tickets and follow conversations. Staff manage ticket status, priority and assignment, reply publicly, and add internal notes. The project focuses on server-side permissions, scoped queries, validated writes and feature tests.
 
-| Feature | Status |
-|---|---|
-| Database models, factories and seeder | Done |
-| Authentication (register, log in, log out) | Done |
-| Create, list and view tickets | Done |
-| Comments and internal staff notes | Done |
-| Roles and policies | Done |
-| REST API with Sanctum tokens | Planned |
-| Automated feature tests | Planned |
-| Docker with Laravel Sail | Planned |
+**Status:** Development/portfolio project. The web ticket workflow and feature tests are implemented. A Sanctum REST API and Laravel Sail setup are not implemented in the repository reviewed here.
 
-## Features
+## Implemented features
 
-**Customers** can
-- raise a ticket with a subject, description, category and priority
-- see only their own tickets and follow their status
-- reply to their own tickets
+- Web registration, login, logout and account/profile-related flows.
+- Ticket creation with subject, description, category and priority.
+- Paginated ticket lists: customers see their own tickets; staff see all tickets.
+- Ticket details and public replies, protected by policies.
+- Staff-only changes to status, priority and assignment.
+- Internal staff notes filtered out of customer-facing comment queries.
+- Validated assignment to agents or admins, not customers.
+- Database migrations, factories and synthetic demo data.
+- Feature tests for authentication, ticket access, comments, policies and management.
 
-**Agents** can
-- see all tickets and assign them
-- change a ticket's status and priority
-- reply to customers and leave internal notes that customers never see
+Categories and tags have models and seed data, but management interfaces for categories, tags and users are not implemented. Agent and admin roles currently share the same ticket-management permissions.
 
-**Admins** can do everything agents can, and also manage categories, tags and users.
+## Permissions
 
-## Tech stack
+| Action | Customer | Agent / Admin |
+| --- | --- | --- |
+| Create a ticket | Yes | Yes |
+| List and view tickets | Own only | All |
+| Reply | Own tickets | Any ticket |
+| Read internal notes | No | Yes |
+| Post internal notes | No; a submitted internal flag is ignored | Yes |
+| Change status, priority or assignee | No | Yes |
+
+`TicketPolicy` defines the ticket permissions. The list query uses `Ticket::visibleTo()`, and comments use `Comment::visibleTo()` after ticket access is authorised.
+
+These are application-level Eloquent query scopes, **not database row-level security**. Future query paths must apply the appropriate access checks and scopes too.
+
+## Stack
 
 | Area | Technology |
-|---|---|
-| Language and framework | PHP 8.4, Laravel 13 |
-| Database | MySQL 8.4 (run in Docker) |
-| ORM | Eloquent, with migrations, factories and seeders |
-| Front end | Blade templates, HTML, CSS and JavaScript |
-| Authentication | Laravel Breeze (web), Laravel Sanctum (API) |
-| Authorization | Laravel policies |
-| Testing | PHPUnit feature tests |
-| Version control | Git and GitHub, one branch per feature |
+| --- | --- |
+| Backend | PHP, Laravel 13 |
+| Persistence | Eloquent; MySQL configured for local development |
+| Interface | Blade, Tailwind CSS, Alpine.js, Vite |
+| Web authentication | Laravel authentication scaffolding / Breeze |
+| Authorisation | Policies, gates and Form Request authorisation |
+| Validation | Form Requests and backed enums |
+| Testing | PHPUnit feature tests with in-memory SQLite |
 
-## Getting started
+`composer.json` declares PHP `^8.3`; the original development setup uses PHP 8.4. Use a PHP version that satisfies the complete locked dependency set and run `composer check-platform-reqs` after installation. Do not infer compatibility from the root PHP constraint alone.
+
+## Local setup
 
 ### Requirements
 
-- PHP 8.4 with the extensions `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip` and `intl`
-- Composer
-- Node.js (LTS)
-- Docker Desktop (for MySQL)
-- Git
+- A compatible PHP runtime and required extensions.
+- Composer.
+- Node.js/npm compatible with the committed frontend dependencies.
+- MySQL; Docker is optional if you already have a local database.
+- Git.
 
-### Set up
+The existing instructions use PHP 8.4 with `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip` and `intl`. Confirm the actual installed dependency requirements with Composer.
 
-```powershell
+### Install
+
+```bash
 git clone https://github.com/AndiswaMbonambi08/Helpdesk.git
 cd Helpdesk
 composer install
-npm install
+npm ci
 npm run build
+```
+
+Copy `.env.example` to `.env`:
+
+```bash
+# macOS / Linux
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
 Copy-Item .env.example .env
+```
+
+```bash
 php artisan key:generate
+composer check-platform-reqs
 ```
 
-### Start MySQL
+Keep `.env` private. Never commit real database passwords or application keys.
 
-Generate a password, start the database and keep the password for the next step:
+### Configure MySQL
 
-```powershell
-$pw = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
-docker run -d --name helpdesk-mysql -e MYSQL_ROOT_PASSWORD=$pw -e MYSQL_DATABASE=helpdesk -p 3307:3306 mysql:8.4
-$pw
+The committed `.env.example` uses:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=helpdesk
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
-Open `.env` and set `DB_PASSWORD` to that value. The other database values are already in `.env.example`. `.env` is ignored by Git, so the password is never committed.
+Create a local database and set the matching credentials. Root is the local example, not a deployment recommendation; use a restricted application user outside a disposable demo.
 
-MySQL needs up to a minute to finish its first start. Wait until `docker logs helpdesk-mysql` shows `ready for connections` with `port: 3306` before the next step.
-
-### Create the tables and demo data
+An optional PowerShell example for a new local MySQL container is:
 
 ```powershell
-php artisan migrate:fresh --seed
+$pw = Read-Host "Choose a local MySQL demo password"
+docker run -d --name helpdesk-mysql -e MYSQL_ROOT_PASSWORD=$pw -e MYSQL_DATABASE=helpdesk -p 127.0.0.1:3307:3306 mysql:8.4
+```
+
+Put that local password in `.env`. Wait until MySQL reports that it is ready before migrating. This example creates a new container; if one already exists, inspect or start it rather than deleting it blindly.
+
+### Create tables and demo data
+
+On a new, disposable local database:
+
+```bash
+php artisan migrate --seed
 php artisan serve
 ```
 
-Open http://localhost:8000.
+Open the address printed by Artisan, normally `http://localhost:8000`.
 
-### Demo accounts
+The seeder creates fixed demo emails and category/tag names. It is not designed as a repeatable production data import. Do not rerun it blindly on a populated database. `migrate:fresh --seed` drops tables and must only be used when you deliberately intend to erase a disposable development database.
 
-These accounts are created by the seeder for development only. They share one default development password defined in the user factory.
+For frontend development, run `npm run dev` in a separate terminal.
+
+## Demo accounts
 
 | Name | Email | Role |
-|---|---|---|
+| --- | --- | --- |
 | Thandi Nkosi | thandi.nkosi@example.com | Admin |
 | Sipho Dlamini | sipho.dlamini@example.com | Agent |
 | Lerato Mokoena | lerato.mokoena@example.com | Agent |
 | Naledi Khumalo | naledi.khumalo@example.com | Customer |
 
-The seeder also creates 4 more customers, 4 categories, 4 tags and 25 tickets with comments.
+Seeded accounts use the user factory's shared development password, `password`. These are fictional local demonstration accounts. Do not seed or expose them in a public deployment.
 
-## Testing
+The seeder also creates four additional customers, four categories, four tags and 25 tickets with randomly generated comments.
 
-```powershell
+The current seed generation can attach comments from customers who do not own the ticket. That is inconsistent with the web application's reply policy. Improve the seeder so each customer comment belongs to the ticket owner, or use staff authors.
+
+## Suggested demonstration
+
+1. Sign in as a customer and create a ticket.
+2. Confirm the customer list shows only that customer's tickets.
+3. Sign in as an agent, open the ticket and add a public reply and an internal note.
+4. Change its status, priority and assignee.
+5. Sign back in as the customer and confirm the public reply is visible but the internal note is not.
+6. Run the related feature tests to demonstrate the server-side boundaries.
+
+Use synthetic data only. This sequence is a suggested manual check, not a claim that a current end-to-end run has been verified.
+
+## Tests
+
+```bash
 php artisan test
 ```
 
-Feature tests live in `tests/Feature`, grouped by area. They run against an in-memory SQLite database, so Docker does not need to be running.
+Or use the Composer test script:
 
-| Area | Covers |
-|---|---|
-| Authentication | Register, log in, log out, password reset and profile |
-| Tickets | Create, validation, list scoping and view access |
-| Ticket management | Staff change status, priority and assignee, and customers cannot |
-| Comments | Replies, internal notes hidden from customers and access checks |
-| Policies | Who can view, reply to and manage tickets, and who can post internal notes |
-| API | Token auth, validation and responses (planned) |
+```bash
+composer test
+```
+
+`phpunit.xml` configures an in-memory SQLite database, array-backed sessions/cache/mail and a synchronous queue for tests. These tests do not need the local MySQL container. SQLite test results alone do not establish identical behaviour on MySQL.
+
+| Area | Source test coverage |
+| --- | --- |
+| Authentication and profile | Registration, login, logout, password and profile flows |
+| Tickets | Creation, validation, list visibility and access |
+| Management | Staff updates, customer refusals and staff-only assignment |
+| Comments | Reply access, internal-note creation and visibility |
+| Policies | View, reply, manage and internal-note permissions |
+
+Test files are present; this README does not assert that the latest suite has passed. No GitHub Actions workflow was present in the reviewed repository tree.
 
 ## Data model
 
 ```mermaid
 erDiagram
     USERS ||--o{ TICKETS : raises
-    USERS ||--o{ TICKETS : "is assigned"
+    USERS o|--o{ TICKETS : assigned
     USERS ||--o{ COMMENTS : writes
-    CATEGORIES ||--o{ TICKETS : groups
+    CATEGORIES o|--o{ TICKETS : groups
     TICKETS ||--o{ COMMENTS : has
-    TICKETS }o--o{ TAGS : "ticket_tag"
+    TICKETS }o--o{ TAGS : ticket_tag
 ```
 
-| Table | Purpose |
-|---|---|
-| `users` | People, with a `role` of customer, agent or admin |
-| `tickets` | A support request with a status, priority, owner and optional assignee |
-| `categories` | Groups tickets, for example Billing or Technical Support |
-| `tags` | Free-form labels attached to tickets |
-| `ticket_tag` | Pivot table for the many-to-many link between tickets and tags |
-| `comments` | Replies on a ticket, with an `is_internal` flag for staff-only notes |
+Roles, statuses and priorities are PHP backed enums cast on the models. Request validation rejects unsupported submitted values; these enum casts are not database-level enum constraints.
 
-Roles, ticket statuses and priorities are PHP backed enums (`UserRole`, `TicketStatus`, `TicketPriority`) stored as strings and cast on the models.
+## Structure
 
-## Project structure
-
-```
+```text
 app/
-  Enums/                   UserRole, TicketStatus, TicketPriority
-  Http/
-    Controllers/Auth/      Breeze web authentication controllers
-    Controllers/           TicketController, CommentController, TicketManagementController
-    Requests/Auth/         Login request validation
-    Requests/              StoreTicketRequest, StoreCommentRequest, UpdateTicketRequest
-  Models/                  User, Ticket, Category, Tag, Comment
-  Policies/                TicketPolicy
-database/
-  migrations/              Table definitions
-  factories/               Fake data for development and tests
-  seeders/                 Demo data
-resources/views/           Blade views (auth, layouts, components, profile, tickets)
-routes/
-  web.php                  Web routes
-  auth.php                 Authentication routes
-tests/
-  Feature/Auth/            Authentication tests
-  Feature/Tickets/         Ticket tests
-  Feature/Comments/        Comment tests
-  Feature/Policies/        Policy tests
+  Enums/                  Role, status and priority enums
+  Http/Controllers/       Authentication, tickets, comments and management
+  Http/Requests/          Validation and request authorisation
+  Models/                 Eloquent models and visibility scopes
+  Policies/               TicketPolicy
+database/                 Migrations, factories and demo seeder
+resources/views/          Blade interface
+routes/                   Web and authentication routes
+tests/Feature/            Authentication, ticket, comment and policy tests
 ```
 
-## Decisions
+## Decisions and limitations
 
-- **Enums, not magic strings.** Role, status and priority are enums, so an invalid value cannot be saved by accident.
-- **Explicit pivot table name.** The `ticket_tag` table is named in both models instead of relying on Laravel's alphabetical default.
-- **Internal notes are a flag on comments.** Staff-only notes live in the same table as replies, filtered by `is_internal`.
-- **MySQL in Docker on port 3307.** It avoids clashing with any MySQL already on the machine and keeps setup repeatable.
-- **Breeze for web authentication.** Registration only sets name, email and password, so new users are always customers and nobody can self-register as staff.
-- **Policies hold the access rules.** TicketPolicy decides who can view, reply to and manage a ticket and who can post internal notes, so controllers and requests never repeat the checks.
-- **No secrets in the repository.** Passwords and keys live only in `.env`, which is ignored by Git.
+- Ticket creation explicitly uses the authenticated user's relationship and validated fields, rather than accepting customer-supplied ownership, status or assignment.
+- Staff management accepts only validated status, priority and assignee fields.
+- Internal notes share the comments table; visibility is filtered in the query rather than only hidden in a Blade template.
+- Agents and admins currently have identical ticket-management capabilities.
+- Valid enum statuses are accepted without a dedicated transition workflow; the reply policy does not block closed-ticket replies. Decide and test the intended rules.
+- Deleting a customer cascades to their tickets. Deleting an author cascades to their comments. Review whether that is suitable for support-history retention.
+- Comments are loaded as a complete collection on the details page; consider pagination for long conversations.
+- Category, tag and user administration screens, a Sanctum API and Sail are future work, not implemented features.
+- Add CI and MySQL-backed checks for behaviours that depend on the deployment database.
 
-## Roadmap
+## Project scope
 
-Each item is built on its own branch and merged by pull request:
-
-1. `feature/database-models`: enums, migrations, models, factories and seeder
-2. `feature/auth`: register, log in and log out
-3. `feature/tickets-crud`: create, list and view tickets
-4. `feature/comments`: replies and internal notes
-5. `feature/policies`: customers see only their own tickets
-6. `feature/api`: REST API with Sanctum and API Resources
-7. `feature/tests`: feature tests for policies, validation and the API
-8. `feature/docker-sail`: run everything with Laravel Sail
-
-## Known gaps
-
-- Ticket access rules live in TicketController for now and move into policies on eature/policies.
-- The API and Sail are not built yet; see the Status table above.
-- Demo passwords are weak on purpose and must never be used outside development.
+Helpdesk is a portfolio project demonstrating a focused support workflow, explicit authorisation, query scoping and feature tests. It is not a claim of a fully deployed or production-audited support platform.
