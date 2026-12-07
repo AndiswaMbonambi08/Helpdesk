@@ -142,7 +142,7 @@ Seeded accounts use the user factory's shared development password, `password`. 
 
 The seeder also creates four additional customers, four categories, four tags and 25 tickets with randomly generated comments.
 
-The current seed generation can attach comments from customers who do not own the ticket. That is inconsistent with the web application's reply policy. Improve the seeder so each customer comment belongs to the ticket owner, or use staff authors.
+Seeded comments are authored by the ticket's customer or a staff agent. Only staff-authored comments can be internal notes.
 
 ## Suggested demonstration
 
