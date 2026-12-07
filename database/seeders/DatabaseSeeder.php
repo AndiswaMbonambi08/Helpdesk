@@ -35,7 +35,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $customers = collect([$demoCustomer])->merge(User::factory()->count(4)->create());
-        $participants = $customers->merge($agents);
 
         $categories = collect(['Billing', 'Technical Support', 'Account Access', 'Feature Request'])
             ->map(fn (string $name) => Category::create(['name' => $name]));
@@ -57,7 +56,7 @@ class DatabaseSeeder extends Seeder
             $commentCount = fake()->numberBetween(0, 4);
 
             for ($c = 0; $c < $commentCount; $c++) {
-                $author = $participants->random();
+                $author = fake()->boolean() ? $agents->random() : $ticket->customer;
 
                 Comment::factory()->create([
                     'ticket_id' => $ticket->id,
