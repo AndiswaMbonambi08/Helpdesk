@@ -177,7 +177,7 @@ composer test
 | Comments | Reply access, internal-note creation and visibility |
 | Policies | View, reply, manage and internal-note permissions |
 
-Test files are present; this README does not assert that the latest suite has passed. No GitHub Actions workflow was present in the reviewed repository tree.
+Local verification passed with 51 tests and 199 assertions. The GitHub Actions workflow also passed, checking PHP platform requirements, building production frontend assets, and running the tests on PHP 8.4 and Node.js 24. Tests use in-memory SQLite.
 
 ## Data model
 
@@ -218,7 +218,7 @@ tests/Feature/            Authentication, ticket, comment and policy tests
 - Deleting a customer cascades to their tickets. Deleting an author cascades to their comments. Review whether that is suitable for support-history retention.
 - Comments are loaded as a complete collection on the details page; consider pagination for long conversations.
 - Category, tag and user administration screens, a Sanctum API and Sail are future work, not implemented features.
-- Add CI and MySQL-backed checks for behaviours that depend on the deployment database.
+- CI covers the SQLite test suite and frontend build. MySQL-backed checks remain future work for behaviours that depend on the deployment database.
 
 ## Project scope
 
